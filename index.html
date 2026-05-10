@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>듀얼 아두이노 WPT 회로도</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans+KR:wght@300;400;600&display=swap');
+:root{
+  --bg:#F4F1EB;--paper:#FDFAF5;--ink:#16162A;
+  --pwr:#C0392B;--gnd:#16162A;--sig:#1A6B3C;
+  --boot:#7D4E00;--gate:#6C2EB9;--coil:#D4720A;
+  --logic:#2471A3;--sync:#8E44AD;
+  --chip:#1C2833;--ct:#ECF0F1;--border:#C5BDB0;
+  --acc:#E67E22;--node:#E74C3C;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'IBM Plex Sans KR',sans-serif;font-weight:300;color:var(--ink);}
+.hdr{background:var(--ink);color:var(--paper);padding:14px 24px;display:flex;align-items:baseline;gap:12px;border-bottom:4px solid var(--acc);}
+.hdr h1{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;}
+.hdr span{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#888;letter-spacing:1px;}
+.wrap{display:grid;grid-template-columns:1fr 360px;height:calc(100vh - 52px);}
+.ca{padding:16px;overflow:auto;background:var(--bg);}
+.cw{background:var(--paper);border:1px solid var(--border);border-radius:4px;position:relative;}
+.cw::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.035)1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035)1px,transparent 1px);background-size:20px 20px;pointer-events:none;border-radius:4px;}
+svg{width:100%;height:auto;display:block;}
+/* 각주 패널 */
+.fp{background:var(--ink);color:var(--paper);padding:16px 14px;overflow-y:auto;height:calc(100vh - 52px);}
+.ftit{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--acc);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #2a2a2a;}
+.fs{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#666;margin:12px 0 5px;text-transform:uppercase;}
+.fi{display:flex;gap:8px;margin-bottom:5px;padding:4px 6px;border-radius:3px;cursor:pointer;transition:background .15s;align-items:flex-start;}
+.fi:hover{background:#111;} .fi.on{background:#1a3028;}
+.fn{font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:700;min-width:22px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.ft{font-size:10px;line-height:1.6;color:#C8C8C8;}
+.ft strong{color:#fff;font-weight:600;}
+.leg{margin-top:14px;padding-top:12px;border-top:1px solid #2a2a2a;}
+.li{display:flex;align-items:center;gap:7px;margin-bottom:4px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:#999;}
+.ll{width:24px;height:3px;border-radius:1px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>듀얼 아두이노 SPWM H-Bridge WPT — 송신 회로도 (아두이노 2개 버전)</h1>
+  <span>REV 3.0 · Master(A암) + Slave(B암) · SYNC D8→D2 · 15V/20kHz · 22Ω Gate</span>
+</div>
+<div class="wrap">
+<div class="ca"><div class="cw">
+<svg viewBox="0 0 1280 820" xmlns="http://www.w3.org/2000/svg">
+
+<!-- ══ 섹션 라벨 ══ -->
+<text x="30" y="15" font-family="IBM Plex Mono" font-size="8" fill="#999" letter-spacing="1">[ MASTER ARDUINO ]</text>
+<text x="220" y="15" font-family="IBM Plex Mono" font-size="8" fill="#999" letter-spacing="1">[ DRIVER A ]</text>
+<text x="460" y="15" font-family="IBM Plex Mono" font-size="8" fill="#999" letter-spacing="1">[ H-BRIDGE ]</text>
+<text x="720" y="15" font-family="IBM Plex Mono" font-size="8" fill="#999" letter-spacing="1">[ DRIVER B ]</text>
+<text x="940" y="15" font-family="IBM Plex Mono" font-size="8" fill="#999" letter-spacing="1">[ SLAVE ARDUINO ]</text>
+<text x="590" y="810" font-family="IBM Plex Mono" font-size="8" fill="#999" letter-spacing="1" text-anchor="middle">[ LC RESONANT COIL · 송신 코일 ]</text>
+
+<!-- ══ 전원 레일 ══ -->
+<!-- ① +15V 레일 -->
+<line x1="18" y1="26" x2="1262" y2="26" stroke="#C0392B" stroke-width="3" id="w1"/>
+<text x="22" y="22" font-family="IBM Plex Mono" font-size="8" font-weight="700" fill="#C0392B">+15V</text>
+<!-- ② GND 레일 -->
+<line x1="18" y1="320" x2="1262" y2="320" stroke="#16162A" stroke-width="2.5" id="w2"/>
+<text x="22" y="334" font-family="IBM Plex Mono" font-size="8" font-weight="700" fill="#16162A">GND (공통)</text>
+<!-- ③ +5V 로직 레일 (Master쪽) -->
+<line x1="18" y1="342" x2="420" y2="342" stroke="#2471A3" stroke-width="2" stroke-dasharray="5,3" id="w3"/>
+<text x="22" y="356" font-family="IBM Plex Mono" font-size="8" font-weight="700" fill="#2471A3">+5V LOGIC (Master)</text>
+<!-- ④ +5V 로직 레일 (Slave쪽) -->
+<line x1="860" y1="342" x2="1262" y2="342" stroke="#2471A3" stroke-width="2" stroke-dasharray="5,3" id="w4"/>
+<text x="1100" y="356" font-family="IBM Plex Mono" font-size="8" font-weight="700" fill="#2471A3">+5V LOGIC (Slave)</text>
+
+<!-- ══ MASTER ARDUINO ══ -->
+<rect x="22" y="32" width="120" height="270" rx="4" fill="#1C2833"/>
+<text x="82" y="52" font-family="IBM Plex Mono" font-size="10" font-weight="700" fill="#ECF0F1" text-anchor="middle">MASTER</text>
+<text x="82" y="64" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">ARDUINO</text>
+<text x="82" y="74" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="middle">A암 담당</text>
+<!-- Master 핀 -->
+<rect x="142" y="85" width="7" height="4" fill="#BDC3C7"/><text x="140" y="89" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1" text-anchor="end">D9</text>
+<rect x="142" y="103" width="7" height="4" fill="#BDC3C7"/><text x="140" y="107" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1" text-anchor="end">D10</text>
+<rect x="142" y="121" width="7" height="4" fill="#BDC3C7"/><text x="140" y="125" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1" text-anchor="end">D8</text>
+<rect x="142" y="145" width="7" height="4" fill="#BDC3C7"/><text x="140" y="149" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1" text-anchor="end">5V</text>
+<rect x="142" y="163" width="7" height="4" fill="#BDC3C7"/><text x="140" y="167" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1" text-anchor="end">GND</text>
+<rect x="142" y="195" width="7" height="4" fill="#BDC3C7"/><text x="140" y="199" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1" text-anchor="end">A4</text>
+<rect x="142" y="213" width="7" height="4" fill="#BDC3C7"/><text x="140" y="217" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1" text-anchor="end">A5</text>
+<!-- USB -->
+<rect x="30" y="286" width="28" height="12" rx="2" fill="#2980B9"/>
+<text x="44" y="295" font-family="IBM Plex Mono" font-size="6" fill="white" text-anchor="middle">USB-B</text>
+
+<!-- ══ SLAVE ARDUINO ══ -->
+<rect x="1138" y="32" width="120" height="270" rx="4" fill="#1C2833"/>
+<text x="1198" y="52" font-family="IBM Plex Mono" font-size="10" font-weight="700" fill="#ECF0F1" text-anchor="middle">SLAVE</text>
+<text x="1198" y="64" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">ARDUINO</text>
+<text x="1198" y="74" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="middle">B암 담당</text>
+<!-- Slave 핀 (왼쪽) -->
+<rect x="1131" y="85" width="7" height="4" fill="#BDC3C7"/><text x="1133" y="89" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1">D9</text>
+<rect x="1131" y="103" width="7" height="4" fill="#BDC3C7"/><text x="1133" y="107" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1">D10</text>
+<rect x="1131" y="121" width="7" height="4" fill="#BDC3C7"/><text x="1133" y="125" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1">D2</text>
+<rect x="1131" y="145" width="7" height="4" fill="#BDC3C7"/><text x="1133" y="149" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1">5V</text>
+<rect x="1131" y="163" width="7" height="4" fill="#BDC3C7"/><text x="1133" y="167" font-family="IBM Plex Mono" font-size="7" fill="#ECF0F1">GND</text>
+<!-- USB -->
+<rect x="1222" y="286" width="28" height="12" rx="2" fill="#2980B9"/>
+<text x="1236" y="295" font-family="IBM Plex Mono" font-size="6" fill="white" text-anchor="middle">USB-B</text>
+
+<!-- ══ IR2110 #1 (Driver A) ══ -->
+<rect x="218" y="32" width="90" height="220" rx="4" fill="#1C2833"/>
+<text x="263" y="52" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">IR2110</text>
+<text x="263" y="63" font-family="IBM Plex Mono" font-size="8" fill="#95A5A6" text-anchor="middle">#1 A암</text>
+<!-- 왼쪽 핀 -->
+<rect x="210" y="80" width="8" height="4" fill="#BDC3C7"/><text x="214" y="77" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="middle">①LO</text>
+<rect x="210" y="98" width="8" height="4" fill="#BDC3C7"/><text x="214" y="95" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="middle">②COM</text>
+<rect x="210" y="116" width="8" height="4" fill="#BDC3C7"/><text x="214" y="113" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="middle">③Vcc</text>
+<rect x="210" y="155" width="8" height="4" fill="#BDC3C7"/><text x="214" y="152" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="middle">⑤VS</text>
+<rect x="210" y="175" width="8" height="4" fill="#BDC3C7"/><text x="214" y="172" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="middle">⑥VB</text>
+<!-- 오른쪽 핀 -->
+<rect x="308" y="80" width="8" height="4" fill="#BDC3C7"/><text x="318" y="84" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">⑦HO</text>
+<rect x="308" y="116" width="8" height="4" fill="#BDC3C7"/><text x="318" y="120" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">⑨VDD</text>
+<rect x="308" y="135" width="8" height="4" fill="#BDC3C7"/><text x="318" y="139" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">⑩HIN</text>
+<rect x="308" y="155" width="8" height="4" fill="#BDC3C7"/><text x="318" y="159" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">⑫LIN</text>
+<rect x="308" y="175" width="8" height="4" fill="#BDC3C7"/><text x="318" y="179" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">⑬VSS</text>
+
+<!-- ══ IR2110 #2 (Driver B) ══ -->
+<rect x="972" y="32" width="90" height="220" rx="4" fill="#1C2833"/>
+<text x="1017" y="52" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">IR2110</text>
+<text x="1017" y="63" font-family="IBM Plex Mono" font-size="8" fill="#95A5A6" text-anchor="middle">#2 B암</text>
+<!-- 오른쪽 핀 (Slave방향) -->
+<rect x="1062" y="80" width="8" height="4" fill="#BDC3C7"/><text x="1072" y="84" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">①LO</text>
+<rect x="1062" y="98" width="8" height="4" fill="#BDC3C7"/><text x="1072" y="102" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">②COM</text>
+<rect x="1062" y="116" width="8" height="4" fill="#BDC3C7"/><text x="1072" y="120" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">③Vcc</text>
+<rect x="1062" y="155" width="8" height="4" fill="#BDC3C7"/><text x="1072" y="159" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">⑤VS</text>
+<rect x="1062" y="175" width="8" height="4" fill="#BDC3C7"/><text x="1072" y="179" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6">⑥VB</text>
+<!-- 왼쪽 핀 -->
+<rect x="964" y="80" width="8" height="4" fill="#BDC3C7"/><text x="962" y="84" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="end">⑦HO</text>
+<rect x="964" y="116" width="8" height="4" fill="#BDC3C7"/><text x="962" y="120" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="end">⑨VDD</text>
+<rect x="964" y="135" width="8" height="4" fill="#BDC3C7"/><text x="962" y="139" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="end">⑩HIN</text>
+<rect x="964" y="155" width="8" height="4" fill="#BDC3C7"/><text x="962" y="159" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="end">⑫LIN</text>
+<rect x="964" y="175" width="8" height="4" fill="#BDC3C7"/><text x="962" y="179" font-family="IBM Plex Mono" font-size="7" fill="#95A5A6" text-anchor="end">⑬VSS</text>
+
+<!-- ══ H-BRIDGE MOSFETs ══ -->
+<!-- Q1 상단A -->
+<rect x="460" y="32" width="58" height="36" rx="3" fill="#2E4057" stroke="#7F8C8D" stroke-width="1"/>
+<text x="489" y="47" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">Q1</text>
+<text x="489" y="59" font-family="IBM Plex Mono" font-size="7" fill="#BDC3C7" text-anchor="middle">IRFZ44N</text>
+<line x1="452" y1="38" x2="460" y2="38" stroke="#BDC3C7" stroke-width="1.5"/><text x="450" y="40" font-family="IBM Plex Mono" font-size="6" fill="#888" text-anchor="end">G</text>
+<line x1="452" y1="48" x2="460" y2="48" stroke="#BDC3C7" stroke-width="1.5"/><text x="450" y="50" font-family="IBM Plex Mono" font-size="6" fill="#888" text-anchor="end">D</text>
+<line x1="452" y1="58" x2="460" y2="58" stroke="#BDC3C7" stroke-width="1.5"/><text x="450" y="60" font-family="IBM Plex Mono" font-size="6" fill="#888" text-anchor="end">S</text>
+<!-- Q2 상단B -->
+<rect x="762" y="32" width="58" height="36" rx="3" fill="#2E4057" stroke="#7F8C8D" stroke-width="1"/>
+<text x="791" y="47" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">Q2</text>
+<text x="791" y="59" font-family="IBM Plex Mono" font-size="7" fill="#BDC3C7" text-anchor="middle">IRFZ44N</text>
+<line x1="820" y1="38" x2="828" y2="38" stroke="#BDC3C7" stroke-width="1.5"/><text x="830" y="40" font-family="IBM Plex Mono" font-size="6" fill="#888">G</text>
+<line x1="820" y1="48" x2="828" y2="48" stroke="#BDC3C7" stroke-width="1.5"/><text x="830" y="50" font-family="IBM Plex Mono" font-size="6" fill="#888">D</text>
+<line x1="820" y1="58" x2="828" y2="58" stroke="#BDC3C7" stroke-width="1.5"/><text x="830" y="60" font-family="IBM Plex Mono" font-size="6" fill="#888">S</text>
+<!-- Q3 하단A -->
+<rect x="460" y="145" width="58" height="36" rx="3" fill="#2E4057" stroke="#7F8C8D" stroke-width="1"/>
+<text x="489" y="160" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">Q3</text>
+<text x="489" y="172" font-family="IBM Plex Mono" font-size="7" fill="#BDC3C7" text-anchor="middle">IRFZ44N</text>
+<line x1="452" y1="151" x2="460" y2="151" stroke="#BDC3C7" stroke-width="1.5"/><text x="450" y="153" font-family="IBM Plex Mono" font-size="6" fill="#888" text-anchor="end">G</text>
+<line x1="452" y1="161" x2="460" y2="161" stroke="#BDC3C7" stroke-width="1.5"/><text x="450" y="163" font-family="IBM Plex Mono" font-size="6" fill="#888" text-anchor="end">D</text>
+<line x1="452" y1="171" x2="460" y2="171" stroke="#BDC3C7" stroke-width="1.5"/><text x="450" y="173" font-family="IBM Plex Mono" font-size="6" fill="#888" text-anchor="end">S</text>
+<!-- Q4 하단B -->
+<rect x="762" y="145" width="58" height="36" rx="3" fill="#2E4057" stroke="#7F8C8D" stroke-width="1"/>
+<text x="791" y="160" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#ECF0F1" text-anchor="middle">Q4</text>
+<text x="791" y="172" font-family="IBM Plex Mono" font-size="7" fill="#BDC3C7" text-anchor="middle">IRFZ44N</text>
+<line x1="820" y1="151" x2="828" y2="151" stroke="#BDC3C7" stroke-width="1.5"/><text x="830" y="153" font-family="IBM Plex Mono" font-size="6" fill="#888">G</text>
+<line x1="820" y1="161" x2="828" y2="161" stroke="#BDC3C7" stroke-width="1.5"/><text x="830" y="163" font-family="IBM Plex Mono" font-size="6" fill="#888">D</text>
+<line x1="820" y1="171" x2="828" y2="171" stroke="#BDC3C7" stroke-width="1.5"/><text x="830" y="173" font-family="IBM Plex Mono" font-size="6" fill="#888">S</text>
+
+<!-- ══ 전원 연결 ══ -->
+<!-- ⑤ Q1 Drain → 15V -->
+<line x1="489" y1="32" x2="489" y2="26" stroke="#C0392B" stroke-width="2.5" id="w5"/>
+<circle cx="489" cy="26" r="3" fill="#C0392B"/>
+<!-- ⑥ Q2 Drain → 15V -->
+<line x1="791" y1="32" x2="791" y2="26" stroke="#C0392B" stroke-width="2.5" id="w6"/>
+<circle cx="791" cy="26" r="3" fill="#C0392B"/>
+<!-- ⑦ Q3 Source → GND -->
+<line x1="489" y1="181" x2="489" y2="320" stroke="#16162A" stroke-width="2.5" id="w7"/>
+<circle cx="489" cy="320" r="3" fill="#16162A"/>
+<!-- ⑧ Q4 Source → GND -->
+<line x1="791" y1="181" x2="791" y2="320" stroke="#16162A" stroke-width="2.5" id="w8"/>
+<circle cx="791" cy="320" r="3" fill="#16162A"/>
+
+<!-- ══ 중간 노드 VS_A, VS_B ══ -->
+<!-- ⑨ VS_A 노드 (Q1 Source = Q3 Drain) -->
+<line x1="489" y1="68" x2="489" y2="145" stroke="#C0392B" stroke-width="2.5" id="w9"/>
+<circle cx="489" cy="100" r="5" fill="#E74C3C"/>
+<text x="476" y="118" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="#E74C3C">VS_A</text>
+<!-- ⑩ VS_B 노드 (Q2 Source = Q4 Drain) -->
+<line x1="791" y1="68" x2="791" y2="145" stroke="#C0392B" stroke-width="2.5" id="w10"/>
+<circle cx="791" cy="100" r="5" fill="#E74C3C"/>
+<text x="798" y="118" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="#E74C3C">VS_B</text>
+
+<!-- ══ VS_A/B → IR2110 ⑤VS 연결 ══ -->
+<!-- ⑪ VS_A → IR2110#1 VS -->
+<line x1="489" y1="100" x2="218" y2="100" stroke="#7D4E00" stroke-width="2" id="w11"/>
+<line x1="218" y1="100" x2="218" y2="157" stroke="#7D4E00" stroke-width="2"/>
+<!-- ⑫ VS_B → IR2110#2 VS -->
+<line x1="791" y1="100" x2="1062" y2="100" stroke="#7D4E00" stroke-width="2" id="w12"/>
+<line x1="1062" y1="100" x2="1062" y2="157" stroke="#7D4E00" stroke-width="2"/>
+
+<!-- ══ IR2110#1 전원 연결 ══ -->
+<!-- ⑬ IR2110#1 Vcc → +15V -->
+<line x1="218" y1="118" x2="196" y2="118" stroke="#C0392B" stroke-width="2" id="w13"/>
+<line x1="196" y1="118" x2="196" y2="26" stroke="#C0392B" stroke-width="2"/>
+<circle cx="196" cy="26" r="3" fill="#C0392B"/>
+<!-- ⑭ IR2110#1 COM/VSS → GND -->
+<line x1="218" y1="100" x2="180" y2="100" stroke="#16162A" stroke-width="2" id="w14"/>
+<line x1="180" y1="100" x2="180" y2="320" stroke="#16162A" stroke-width="2"/>
+<circle cx="180" cy="320" r="3" fill="#16162A"/>
+<line x1="316" y1="177" x2="360" y2="177" stroke="#16162A" stroke-width="2"/>
+<line x1="360" y1="177" x2="360" y2="320" stroke="#16162A" stroke-width="2"/>
+<circle cx="360" cy="320" r="3" fill="#16162A"/>
+<!-- ⑮ IR2110#1 VDD → +5V -->
+<line x1="316" y1="118" x2="380" y2="118" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2" id="w15"/>
+<line x1="380" y1="118" x2="380" y2="342" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2"/>
+<circle cx="380" cy="342" r="3" fill="#2471A3"/>
+
+<!-- ══ IR2110#2 전원 연결 ══ -->
+<!-- ⑯ IR2110#2 Vcc → +15V -->
+<line x1="1062" y1="118" x2="1084" y2="118" stroke="#C0392B" stroke-width="2" id="w16"/>
+<line x1="1084" y1="118" x2="1084" y2="26" stroke="#C0392B" stroke-width="2"/>
+<circle cx="1084" cy="26" r="3" fill="#C0392B"/>
+<!-- ⑰ IR2110#2 COM/VSS → GND -->
+<line x1="1062" y1="100" x2="1100" y2="100" stroke="#16162A" stroke-width="2" id="w17"/>
+<line x1="1100" y1="100" x2="1100" y2="320" stroke="#16162A" stroke-width="2"/>
+<circle cx="1100" cy="320" r="3" fill="#16162A"/>
+<line x1="964" y1="177" x2="920" y2="177" stroke="#16162A" stroke-width="2"/>
+<line x1="920" y1="177" x2="920" y2="320" stroke="#16162A" stroke-width="2"/>
+<circle cx="920" cy="320" r="3" fill="#16162A"/>
+<!-- ⑱ IR2110#2 VDD → +5V (Slave) -->
+<line x1="964" y1="118" x2="900" y2="118" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2" id="w18"/>
+<line x1="900" y1="118" x2="900" y2="342" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2"/>
+<circle cx="900" cy="342" r="3" fill="#2471A3"/>
+
+<!-- ══ Master Arduino 전원 연결 ══ -->
+<!-- ⑲ Master 5V → +5V 레일 -->
+<line x1="149" y1="147" x2="170" y2="147" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2" id="w19"/>
+<line x1="170" y1="147" x2="170" y2="342" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2"/>
+<circle cx="170" cy="342" r="3" fill="#2471A3"/>
+<!-- ⑳ Master GND → 공통 GND -->
+<line x1="149" y1="165" x2="185" y2="165" stroke="#16162A" stroke-width="2" id="w20"/>
+<line x1="185" y1="165" x2="185" y2="320" stroke="#16162A" stroke-width="2"/>
+<circle cx="185" cy="320" r="3" fill="#16162A"/>
+
+<!-- ══ Slave Arduino 전원 연결 ══ -->
+<!-- ㉑ Slave 5V → +5V 레일 (Slave) -->
+<line x1="1131" y1="147" x2="1108" y2="147" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2" id="w21"/>
+<line x1="1108" y1="147" x2="1108" y2="342" stroke="#2471A3" stroke-width="2" stroke-dasharray="4,2"/>
+<circle cx="1108" cy="342" r="3" fill="#2471A3"/>
+<!-- ㉒ Slave GND → 공통 GND -->
+<line x1="1131" y1="165" x2="1094" y2="165" stroke="#16162A" stroke-width="2" id="w22"/>
+<line x1="1094" y1="165" x2="1094" y2="320" stroke="#16162A" stroke-width="2"/>
+<circle cx="1094" cy="320" r="3" fill="#16162A"/>
+
+<!-- ══ Master GND ↔ Slave GND 브리지 ══ -->
+<!-- ㉓ 두 아두이노 GND 브리지 (GND 레일 공유) -->
+<line x1="185" y1="320" x2="1094" y2="320" stroke="#16162A" stroke-width="2.5"/>
+<circle cx="640" cy="320" r="4" fill="#E74C3C"/>
+<text x="640" y="336" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="#E74C3C" text-anchor="middle">COMMON GND</text>
+
+<!-- ══ 신호선: Master → IR2110#1 ══ -->
+<!-- ㉔ Master D9 → IR2110#1 HIN(⑩) - A암 상단 -->
+<line x1="149" y1="87" x2="316" y2="87" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3" id="w24"/>
+<line x1="316" y1="87" x2="316" y2="137" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3"/>
+<!-- ㉕ Master D10 → IR2110#1 LIN(⑫) - A암 하단 -->
+<line x1="149" y1="105" x2="330" y2="105" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3" id="w25"/>
+<line x1="330" y1="105" x2="330" y2="157" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3"/>
+
+<!-- ══ 신호선: Slave → IR2110#2 ══ -->
+<!-- ㉖ Slave D9 → IR2110#2 HIN(⑩) - B암 상단 -->
+<line x1="1131" y1="87" x2="964" y2="87" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3" id="w26"/>
+<line x1="964" y1="87" x2="964" y2="137" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3"/>
+<!-- ㉗ Slave D10 → IR2110#2 LIN(⑫) - B암 하단 -->
+<line x1="1131" y1="105" x2="950" y2="105" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3" id="w27"/>
+<line x1="950" y1="105" x2="950" y2="157" stroke="#1A6B3C" stroke-width="2" stroke-dasharray="6,3"/>
+
+<!-- ══ SYNC 신호선 ══ -->
+<!-- ㉘ Master D8 → Slave D2 (SYNC 동기 신호) -->
+<line x1="149" y1="123" x2="640" y2="123" stroke="#8E44AD" stroke-width="2.5" stroke-dasharray="8,4" id="w28"/>
+<line x1="640" y1="123" x2="1131" y2="123" stroke="#8E44AD" stroke-width="2.5" stroke-dasharray="8,4"/>
+<text x="640" y="117" font-family="IBM Plex Mono" font-size="8" font-weight="700" fill="#8E44AD" text-anchor="middle">SYNC (D8→D2)</text>
+
+<!-- ══ 게이트 저항 22Ω ══ -->
+<!-- ㉙ R1=22Ω IR2110#1 HO → Q1 Gate -->
+<line x1="316" y1="82" x2="390" y2="82" stroke="#6C2EB9" stroke-width="2" id="w29"/>
+<rect x="390" y="76" width="30" height="12" rx="3" fill="#6C2EB9"/>
+<text x="405" y="85" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle">22Ω</text>
+<line x1="420" y1="82" x2="452" y2="38" stroke="#6C2EB9" stroke-width="2"/>
+<!-- ㉚ R2=22Ω IR2110#1 LO → Q3 Gate -->
+<line x1="218" y1="82" x2="168" y2="82" stroke="#6C2EB9" stroke-width="2" id="w30"/>
+<line x1="168" y1="82" x2="168" y2="151" stroke="#6C2EB9" stroke-width="2"/>
+<rect x="155" y="145" width="30" height="12" rx="3" fill="#6C2EB9"/>
+<text x="170" y="154" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle">22Ω</text>
+<line x1="185" y1="151" x2="452" y2="151" stroke="#6C2EB9" stroke-width="2"/>
+<!-- ㉛ R3=22Ω IR2110#2 HO → Q2 Gate -->
+<line x1="964" y1="82" x2="874" y2="82" stroke="#6C2EB9" stroke-width="2" id="w31"/>
+<rect x="840" y="76" width="30" height="12" rx="3" fill="#6C2EB9"/>
+<text x="855" y="85" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle">22Ω</text>
+<line x1="840" y1="82" x2="828" y2="38" stroke="#6C2EB9" stroke-width="2"/>
+<!-- ㉜ R4=22Ω IR2110#2 LO → Q4 Gate -->
+<line x1="1062" y1="82" x2="1110" y2="82" stroke="#6C2EB9" stroke-width="2" id="w32"/>
+<line x1="1110" y1="82" x2="1110" y2="151" stroke="#6C2EB9" stroke-width="2"/>
+<rect x="1097" y="145" width="30" height="12" rx="3" fill="#6C2EB9"/>
+<text x="1112" y="154" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle">22Ω</text>
+<line x1="1097" y1="151" x2="828" y2="151" stroke="#6C2EB9" stroke-width="2"/>
+
+<!-- ══ 부트스트랩 #1 ══ -->
+<!-- ㉝ UF4007/FR107 #1 + 10µF (A암) -->
+<line x1="218" y1="177" x2="200" y2="177" stroke="#7D4E00" stroke-width="2" id="w33"/>
+<polygon points="186,173 186,181 194,177" fill="#7D4E00"/>
+<line x1="194" y1="173" x2="194" y2="181" stroke="#7D4E00" stroke-width="2"/>
+<line x1="194" y1="177" x2="174" y2="177" stroke="#7D4E00" stroke-width="2"/>
+<line x1="174" y1="177" x2="174" y2="26" stroke="#7D4E00" stroke-width="2"/>
+<circle cx="174" cy="26" r="3" fill="#7D4E00"/>
+<text x="176" y="170" font-family="IBM Plex Mono" font-size="6" fill="#7D4E00">FR107</text>
+<!-- 10µF #1 -->
+<line x1="214" y1="177" x2="214" y2="162" stroke="#7D4E00" stroke-width="1.5"/>
+<rect x="208" y="156" width="12" height="6" fill="#7D4E00"/>
+<rect x="208" y="164" width="12" height="5" fill="none" stroke="#7D4E00" stroke-width="1.5"/>
+<text x="224" y="165" font-family="IBM Plex Mono" font-size="6" fill="#7D4E00">10µF</text>
+
+<!-- ㉞ UF4007/FR107 #2 + 10µF (B암) -->
+<line x1="1062" y1="177" x2="1080" y2="177" stroke="#7D4E00" stroke-width="2" id="w34"/>
+<polygon points="1094,173 1094,181 1086,177" fill="#7D4E00"/>
+<line x1="1086" y1="173" x2="1086" y2="181" stroke="#7D4E00" stroke-width="2"/>
+<line x1="1086" y1="177" x2="1106" y2="177" stroke="#7D4E00" stroke-width="2"/>
+<line x1="1106" y1="177" x2="1106" y2="26" stroke="#7D4E00" stroke-width="2"/>
+<circle cx="1106" cy="26" r="3" fill="#7D4E00"/>
+<text x="1090" y="170" font-family="IBM Plex Mono" font-size="6" fill="#7D4E00">FR107</text>
+<!-- 10µF #2 -->
+<line x1="1066" y1="177" x2="1066" y2="162" stroke="#7D4E00" stroke-width="1.5"/>
+<rect x="1060" y="156" width="12" height="6" fill="#7D4E00"/>
+<rect x="1060" y="164" width="12" height="5" fill="none" stroke="#7D4E00" stroke-width="1.5"/>
+<text x="1046" y="165" font-family="IBM Plex Mono" font-size="6" fill="#7D4E00" text-anchor="end">10µF</text>
+
+<!-- ══ 0.1µF 디커플링 ══ -->
+<!-- ㉟ 0.1µF #1 (IR2110#1 Vcc 옆) -->
+<line x1="218" y1="121" x2="206" y2="121" stroke="#555" stroke-width="1.5" id="w35"/>
+<rect x="200" y="117" width="6" height="4" fill="#555"/>
+<rect x="200" y="123" width="6" height="4" fill="none" stroke="#555" stroke-width="1"/>
+<line x1="206" y1="127" x2="206" y2="320" stroke="#555" stroke-width="1" stroke-dasharray="2,2"/>
+<text x="199" y="115" font-family="IBM Plex Mono" font-size="6" fill="#777" text-anchor="end">0.1µF</text>
+<!-- ㊱ 0.1µF #2 (IR2110#2 Vcc 옆) -->
+<line x1="1062" y1="121" x2="1074" y2="121" stroke="#555" stroke-width="1.5" id="w36"/>
+<rect x="1074" y="117" width="6" height="4" fill="#555"/>
+<rect x="1074" y="123" width="6" height="4" fill="none" stroke="#555" stroke-width="1"/>
+<line x1="1080" y1="127" x2="1080" y2="320" stroke="#555" stroke-width="1" stroke-dasharray="2,2"/>
+<text x="1081" y="115" font-family="IBM Plex Mono" font-size="6" fill="#777">0.1µF</text>
+
+<!-- ══ 10kΩ 풀다운 저항 (게이트-소스) ══ -->
+<!-- ㊲ 풀다운 R Q1 Gate~Source -->
+<line x1="436" y1="38" x2="436" y2="68" stroke="#555" stroke-width="1.5" id="w37"/>
+<rect x="430" y="53" width="12" height="6" rx="1" fill="#555"/>
+<text x="427" y="57" font-family="IBM Plex Mono" font-size="6" fill="#777" text-anchor="end">10k</text>
+<line x1="436" y1="60" x2="436" y2="58"/>
+<!-- 풀다운들은 간략히 표시 -->
+
+<!-- ══ 코일+공진 ══ -->
+<!-- ㊳ VS_A → 코일 A단 -->
+<line x1="489" y1="100" x2="489" y2="590" stroke="#D4720A" stroke-width="2.5" id="w38"/>
+<line x1="489" y1="590" x2="560" y2="590" stroke="#D4720A" stroke-width="2.5"/>
+<!-- ㊴ VS_B → 코일 B단 -->
+<line x1="791" y1="100" x2="791" y2="610" stroke="#D4720A" stroke-width="2.5" id="w39"/>
+<line x1="791" y1="610" x2="720" y2="610" stroke="#D4720A" stroke-width="2.5"/>
+<line x1="720" y1="610" x2="720" y2="660" stroke="#D4720A" stroke-width="2.5"/>
+<!-- 코일 연결 완성 -->
+<line x1="560" y1="590" x2="560" y2="660" stroke="#D4720A" stroke-width="2.5"/>
+<line x1="560" y1="660" x2="720" y2="660" stroke="#D4720A" stroke-width="2.5"/>
+<!-- ㊵ 송신 코일 L -->
+<path d="M 560,590 Q 548,572 536,590 Q 524,608 512,590 Q 500,572 488,590" stroke="#D4720A" stroke-width="3" fill="none"/>
+<path d="M 632,590 Q 620,572 608,590 Q 596,608 584,590 Q 572,572 560,590" stroke="#D4720A" stroke-width="3" fill="none"/>
+<path d="M 704,590 Q 692,572 680,590 Q 668,608 656,590 Q 644,572 632,590" stroke="#D4720A" stroke-width="3" fill="none"/>
+<path d="M 776,590 Q 764,572 752,590 Q 740,608 728,590 Q 716,572 704,590" stroke="#D4720A" stroke-width="3" fill="none"/>
+<text x="640" y="576" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#D4720A" text-anchor="middle">L ≈ 213µH  (0.5mm / 7cm / 50T)</text>
+<!-- ㊶ 공진 커패시터 330nF -->
+<line x1="640" y1="590" x2="640" y2="618" stroke="#D4720A" stroke-width="2"/>
+<rect x="626" y="618" width="28" height="7" fill="#D4720A"/>
+<rect x="626" y="628" width="28" height="7" fill="none" stroke="#D4720A" stroke-width="2"/>
+<line x1="640" y1="635" x2="640" y2="660" stroke="#D4720A" stroke-width="2"/>
+<text x="676" y="630" font-family="IBM Plex Mono" font-size="8" font-weight="700" fill="#D4720A">C = 330nF (필름)</text>
+
+<!-- ══ LCD ══ -->
+<rect x="22" y="380" width="100" height="46" rx="3" fill="#1A5276"/>
+<text x="72" y="400" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="white" text-anchor="middle">LCD 1602</text>
+<text x="72" y="413" font-family="IBM Plex Mono" font-size="7" fill="#aaa" text-anchor="middle">I2C · Master만</text>
+<!-- ㊷ A4 SDA -->
+<line x1="149" y1="197" x2="160" y2="197" stroke="#1A6B3C" stroke-width="1.5" stroke-dasharray="4,2" id="w43"/>
+<line x1="160" y1="197" x2="160" y2="403" stroke="#1A6B3C" stroke-width="1.5" stroke-dasharray="4,2"/>
+<circle cx="160" cy="403" r="2" fill="#1A6B3C"/>
+<!-- ㊸ A5 SCL -->
+<line x1="149" y1="215" x2="165" y2="215" stroke="#1A6B3C" stroke-width="1.5" stroke-dasharray="4,2" id="w44"/>
+<line x1="165" y1="215" x2="165" y2="413" stroke="#1A6B3C" stroke-width="1.5" stroke-dasharray="4,2"/>
+<circle cx="165" cy="413" r="2" fill="#1A6B3C"/>
+
+<!-- ══ GND 심볼 ══ -->
+<line x1="640" y1="320" x2="640" y2="330" stroke="#16162A" stroke-width="2"/>
+<line x1="632" y1="330" x2="648" y2="330" stroke="#16162A" stroke-width="2"/>
+<line x1="635" y1="334" x2="645" y2="334" stroke="#16162A" stroke-width="1.5"/>
+<line x1="638" y1="338" x2="642" y2="338" stroke="#16162A" stroke-width="1"/>
+
+<!-- ══ 번호 콜아웃 ══ -->
+<!-- 각 번호: 오렌지 원 -->
+<circle cx="640" cy="26" r="9" fill="#E67E22" cursor="pointer" onclick="hl(1)"/><text x="640" y="30" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">1</text>
+<circle cx="640" cy="320" r="9" fill="#E67E22" cursor="pointer" onclick="hl(2)"/><text x="640" y="324" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">2</text>
+<circle cx="280" cy="342" r="9" fill="#2471A3" cursor="pointer" onclick="hl(3)"/><text x="280" y="346" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">3</text>
+<circle cx="1000" cy="342" r="9" fill="#2471A3" cursor="pointer" onclick="hl(4)"/><text x="1000" y="346" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">4</text>
+<circle cx="489" cy="26" r="9" fill="#E67E22" cursor="pointer" onclick="hl(5)"/><text x="489" y="30" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">5</text>
+<circle cx="791" cy="26" r="9" fill="#E67E22" cursor="pointer" onclick="hl(6)"/><text x="791" y="30" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">6</text>
+<circle cx="489" cy="260" r="9" fill="#E67E22" cursor="pointer" onclick="hl(7)"/><text x="489" y="264" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">7</text>
+<circle cx="791" cy="260" r="9" fill="#E67E22" cursor="pointer" onclick="hl(8)"/><text x="791" y="264" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">8</text>
+<circle cx="508" cy="100" r="9" fill="#E74C3C" cursor="pointer" onclick="hl(9)"/><text x="508" y="104" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">9</text>
+<circle cx="772" cy="100" r="9" fill="#E74C3C" cursor="pointer" onclick="hl(10)"/><text x="772" y="104" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">10</text>
+<circle cx="350" cy="100" r="9" fill="#7D4E00" cursor="pointer" onclick="hl(11)"/><text x="350" y="104" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">11</text>
+<circle cx="930" cy="100" r="9" fill="#7D4E00" cursor="pointer" onclick="hl(12)"/><text x="930" y="104" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">12</text>
+<circle cx="196" cy="72" r="9" fill="#C0392B" cursor="pointer" onclick="hl(13)"/><text x="196" y="76" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">13</text>
+<circle cx="180" cy="210" r="9" fill="#16162A" cursor="pointer" onclick="hl(14)"/><text x="180" y="214" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">14</text>
+<circle cx="380" cy="230" r="9" fill="#2471A3" cursor="pointer" onclick="hl(15)"/><text x="380" y="234" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">15</text>
+<circle cx="1084" cy="72" r="9" fill="#C0392B" cursor="pointer" onclick="hl(16)"/><text x="1084" y="76" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">16</text>
+<circle cx="1100" cy="210" r="9" fill="#16162A" cursor="pointer" onclick="hl(17)"/><text x="1100" y="214" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">17</text>
+<circle cx="900" cy="230" r="9" fill="#2471A3" cursor="pointer" onclick="hl(18)"/><text x="900" y="234" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">18</text>
+<circle cx="170" cy="244" r="9" fill="#2471A3" cursor="pointer" onclick="hl(19)"/><text x="170" y="248" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">19</text>
+<circle cx="185" cy="245" r="9" fill="#16162A" cursor="pointer" onclick="hl(20)"/><text x="185" y="249" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">20</text>
+<circle cx="1108" cy="244" r="9" fill="#2471A3" cursor="pointer" onclick="hl(21)"/><text x="1108" y="248" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">21</text>
+<circle cx="1094" cy="245" r="9" fill="#16162A" cursor="pointer" onclick="hl(22)"/><text x="1094" y="249" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">22</text>
+<circle cx="640" cy="340" r="9" fill="#E74C3C" cursor="pointer" onclick="hl(23)"/><text x="640" y="344" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">23</text>
+<circle cx="226" cy="87" r="9" fill="#1A6B3C" cursor="pointer" onclick="hl(24)"/><text x="226" y="91" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">24</text>
+<circle cx="226" cy="107" r="9" fill="#1A6B3C" cursor="pointer" onclick="hl(25)"/><text x="226" y="111" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">25</text>
+<circle cx="1054" cy="87" r="9" fill="#1A6B3C" cursor="pointer" onclick="hl(26)"/><text x="1054" y="91" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">26</text>
+<circle cx="1054" cy="107" r="9" fill="#1A6B3C" cursor="pointer" onclick="hl(27)"/><text x="1054" y="111" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">27</text>
+<circle cx="640" cy="133" r="9" fill="#8E44AD" cursor="pointer" onclick="hl(28)"/><text x="640" y="137" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">28</text>
+<circle cx="405" cy="68" r="9" fill="#6C2EB9" cursor="pointer" onclick="hl(29)"/><text x="405" y="72" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">29</text>
+<circle cx="170" cy="134" r="9" fill="#6C2EB9" cursor="pointer" onclick="hl(30)"/><text x="170" y="138" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">30</text>
+<circle cx="855" cy="68" r="9" fill="#6C2EB9" cursor="pointer" onclick="hl(31)"/><text x="855" y="72" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">31</text>
+<circle cx="1110" cy="134" r="9" fill="#6C2EB9" cursor="pointer" onclick="hl(32)"/><text x="1110" y="138" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">32</text>
+<circle cx="192" cy="177" r="9" fill="#7D4E00" cursor="pointer" onclick="hl(33)"/><text x="192" y="181" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">33</text>
+<circle cx="1088" cy="177" r="9" fill="#7D4E00" cursor="pointer" onclick="hl(34)"/><text x="1088" y="181" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">34</text>
+<circle cx="202" cy="125" r="9" fill="#555" cursor="pointer" onclick="hl(35)"/><text x="202" y="129" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">35</text>
+<circle cx="1078" cy="125" r="9" fill="#555" cursor="pointer" onclick="hl(36)"/><text x="1078" y="129" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">36</text>
+<circle cx="520" cy="400" r="9" fill="#D4720A" cursor="pointer" onclick="hl(38)"/><text x="520" y="404" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">37</text>
+<circle cx="760" cy="400" r="9" fill="#D4720A" cursor="pointer" onclick="hl(39)"/><text x="760" y="404" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">38</text>
+<circle cx="640" cy="565" r="9" fill="#D4720A" cursor="pointer" onclick="hl(40)"/><text x="640" y="569" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">39</text>
+<circle cx="700" cy="625" r="9" fill="#D4720A" cursor="pointer" onclick="hl(41)"/><text x="700" y="629" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">40</text>
+<circle cx="72" cy="395" r="9" fill="#1A5276" cursor="pointer" onclick="hl(42)"/><text x="72" y="399" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">41</text>
+<circle cx="162" cy="200" r="9" fill="#1A6B3C" cursor="pointer" onclick="hl(43)"/><text x="162" y="204" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">42</text>
+<circle cx="162" cy="218" r="9" fill="#1A6B3C" cursor="pointer" onclick="hl(44)"/><text x="162" y="222" font-family="IBM Plex Mono" font-size="7" font-weight="700" fill="white" text-anchor="middle" pointer-events="none">43</text>
+
+</svg>
+</div></div>
+
+<!-- ══ 각주 패널 ══ -->
+<div class="fp">
+  <div class="ftit">CALLOUT NOTES — 번호 클릭 시 하이라이트</div>
+
+  <div class="fs">⚡ 전원 레일</div>
+  <div class="fi" id="fn1" onclick="hl(1)"><div class="fn" style="background:#C0392B">1</div><div class="ft"><strong>+15V 전원 레일</strong><br>전체 회로 최상단 수평선. IR2110 Vcc, MOSFET Drain, 부트스트랩 공급원. 파워 서플라이 15V/2A↑ 연결.</div></div>
+  <div class="fi" id="fn2" onclick="hl(2)"><div class="fn" style="background:#16162A">2</div><div class="ft"><strong>GND 공통 레일</strong><br>Master·Slave 아두이노, IR2110, MOSFET Source 모두 이 선에 연결. 1점 공통 접지 필수.</div></div>
+  <div class="fi" id="fn3" onclick="hl(3)"><div class="fn" style="background:#2471A3">3</div><div class="ft"><strong>+5V 로직 레일 (Master쪽)</strong><br>Master 아두이노 5V핀 출력. IR2110#1 VDD, LCD VCC 공급. 파란색 점선.</div></div>
+  <div class="fi" id="fn4" onclick="hl(4)"><div class="fn" style="background:#2471A3">4</div><div class="ft"><strong>+5V 로직 레일 (Slave쪽)</strong><br>Slave 아두이노 5V핀 출력. IR2110#2 VDD 공급. Master 5V와 별도 공급.</div></div>
+
+  <div class="fs">🔴 MOSFET 전원선</div>
+  <div class="fi" id="fn5" onclick="hl(5)"><div class="fn" style="background:#C0392B">5</div><div class="ft"><strong>Q1 Drain → +15V</strong><br>A암 상단 MOSFET. Drain이 15V 레일에 직결. ON 시 VS_A에 15V 공급.</div></div>
+  <div class="fi" id="fn6" onclick="hl(6)"><div class="fn" style="background:#C0392B">6</div><div class="ft"><strong>Q2 Drain → +15V</strong><br>B암 상단 MOSFET. Q1과 동일 구성. ON 시 VS_B에 15V 공급.</div></div>
+  <div class="fi" id="fn7" onclick="hl(7)"><div class="fn" style="background:#16162A">7</div><div class="ft"><strong>Q3 Source → GND</strong><br>A암 하단 MOSFET Source. ON 시 VS_A를 GND로 연결. Q1과 교대 스위칭.</div></div>
+  <div class="fi" id="fn8" onclick="hl(8)"><div class="fn" style="background:#16162A">8</div><div class="ft"><strong>Q4 Source → GND</strong><br>B암 하단 MOSFET Source. ON 시 VS_B를 GND로 연결. Q2와 교대 스위칭.</div></div>
+
+  <div class="fs">🔴 중간 노드</div>
+  <div class="fi" id="fn9" onclick="hl(9)"><div class="fn" style="background:#E74C3C">9</div><div class="ft"><strong>VS_A — A암 중간 노드</strong><br>Q1 Source = Q3 Drain 접합점. 0↔15V 스위칭. IR2110#1 ⑤VS 연결. 코일 A단 출력.</div></div>
+  <div class="fi" id="fn10" onclick="hl(10)"><div class="fn" style="background:#E74C3C">10</div><div class="ft"><strong>VS_B — B암 중간 노드</strong><br>Q2 Source = Q4 Drain 접합점. A암과 180° 역위상 스위칭. 코일 B단 출력.</div></div>
+
+  <div class="fs">🟤 부트스트랩 VS선</div>
+  <div class="fi" id="fn11" onclick="hl(11)"><div class="fn" style="background:#7D4E00">11</div><div class="ft"><strong>VS_A → IR2110#1 ⑤VS</strong><br>부트스트랩 기준전압 공급선. 이 선 기준으로 VB = VS+15V 형성. 갈색선.</div></div>
+  <div class="fi" id="fn12" onclick="hl(12)"><div class="fn" style="background:#7D4E00">12</div><div class="ft"><strong>VS_B → IR2110#2 ⑤VS</strong><br>B암 부트스트랩 기준. IR2110#2 VB 전압 기준점.</div></div>
+
+  <div class="fs">🔴 IR2110 전원선</div>
+  <div class="fi" id="fn13" onclick="hl(13)"><div class="fn" style="background:#C0392B">13</div><div class="ft"><strong>IR2110#1 ③Vcc → +15V</strong><br>IR2110 고전압 전원. 15V 레일 직결. 옆에 0.1µF 디커플링 필수.</div></div>
+  <div class="fi" id="fn14" onclick="hl(14)"><div class="fn" style="background:#16162A">14</div><div class="ft"><strong>IR2110#1 ②COM·⑬VSS → GND</strong><br>IR2110 접지선. COM과 VSS 모두 공통 GND에 연결.</div></div>
+  <div class="fi" id="fn15" onclick="hl(15)"><div class="fn" style="background:#2471A3">15</div><div class="ft"><strong>IR2110#1 ⑨VDD → +5V</strong><br>로직 전원. Master 5V 레일에서 공급. 파란 점선.</div></div>
+  <div class="fi" id="fn16" onclick="hl(16)"><div class="fn" style="background:#C0392B">16</div><div class="ft"><strong>IR2110#2 ③Vcc → +15V</strong><br>B암 드라이버 고전압 전원. 동일 15V 레일.</div></div>
+  <div class="fi" id="fn17" onclick="hl(17)"><div class="fn" style="background:#16162A">17</div><div class="ft"><strong>IR2110#2 ②COM·⑬VSS → GND</strong><br>B암 드라이버 접지. 공통 GND 연결.</div></div>
+  <div class="fi" id="fn18" onclick="hl(18)"><div class="fn" style="background:#2471A3">18</div><div class="ft"><strong>IR2110#2 ⑨VDD → +5V (Slave)</strong><br>Slave 아두이노 5V핀에서 공급. Slave쪽 5V 레일 연결.</div></div>
+
+  <div class="fs">⚡ 아두이노 전원선</div>
+  <div class="fi" id="fn19" onclick="hl(19)"><div class="fn" style="background:#2471A3">19</div><div class="ft"><strong>Master 5V핀 → +5V 로직 레일</strong><br>Master 아두이노 5V 출력. IR2110#1 VDD + LCD VCC 공급원.</div></div>
+  <div class="fi" id="fn20" onclick="hl(20)"><div class="fn" style="background:#16162A">20</div><div class="ft"><strong>Master GND → 공통 GND</strong><br>Master 접지. 15V 파워 GND와 반드시 1점 연결.</div></div>
+  <div class="fi" id="fn21" onclick="hl(21)"><div class="fn" style="background:#2471A3">21</div><div class="ft"><strong>Slave 5V핀 → +5V 로직 레일</strong><br>Slave 아두이노 5V 출력. IR2110#2 VDD 공급원.</div></div>
+  <div class="fi" id="fn22" onclick="hl(22)"><div class="fn" style="background:#16162A">22</div><div class="ft"><strong>Slave GND → 공통 GND</strong><br>Slave 접지. Master GND와 동일 점에 연결 필수. 미연결 시 SYNC 신호 오동작.</div></div>
+
+  <div class="fs">🔴 GND 브리지</div>
+  <div class="fi" id="fn23" onclick="hl(23)"><div class="fn" style="background:#E74C3C">23</div><div class="ft"><strong>Master ↔ Slave GND 공통 브리지</strong><br>두 아두이노 GND를 1점에서 연결하는 선. 이 선 없으면 SYNC 신호 기준전압 불일치 → 오동작.</div></div>
+
+  <div class="fs">🟢 신호선 (SPWM)</div>
+  <div class="fi" id="fn24" onclick="hl(24)"><div class="fn" style="background:#1A6B3C">24</div><div class="ft"><strong>Master D9 → IR2110#1 ⑩HIN</strong><br>A암 상단(Q1) SPWM 신호. Timer1 OC1A. sinTable[step]의 val값 출력.</div></div>
+  <div class="fi" id="fn25" onclick="hl(25)"><div class="fn" style="background:#1A6B3C">25</div><div class="ft"><strong>Master D10 → IR2110#1 ⑫LIN</strong><br>A암 하단(Q3) 신호. val 역위상(inv). 데드타임 2µs 후 전환.</div></div>
+  <div class="fi" id="fn26" onclick="hl(26)"><div class="fn" style="background:#1A6B3C">26</div><div class="ft"><strong>Slave D9 → IR2110#2 ⑩HIN</strong><br>B암 상단(Q2) SPWM 신호. Timer1 OC1A. step+16 (180° 위상차) 값 출력.</div></div>
+  <div class="fi" id="fn27" onclick="hl(27)"><div class="fn" style="background:#1A6B3C">27</div><div class="ft"><strong>Slave D10 → IR2110#2 ⑫LIN</strong><br>B암 하단(Q4) 신호. Slave Timer1 OC1B. 데드타임 2µs 적용.</div></div>
+
+  <div class="fs">🟣 SYNC 동기 신호</div>
+  <div class="fi" id="fn28" onclick="hl(28)"><div class="fn" style="background:#8E44AD">28</div><div class="ft"><strong>Master D8 → Slave D2 (SYNC 선)</strong><br>핵심 추가 배선. Master ISR에서 매 스텝마다 토글. Slave는 INT0(D2) CHANGE 인터럽트로 감지. 두 아두이노 사인파 스텝 동기화.</div></div>
+
+  <div class="fs">🟣 게이트 저항 22Ω</div>
+  <div class="fi" id="fn29" onclick="hl(29)"><div class="fn" style="background:#6C2EB9">29</div><div class="ft"><strong>R1=22Ω — Q1 게이트</strong><br>IR2110#1 ⑦HO → Q1 Gate. 빨-빨-검-금. IRFZ44N Cgs(1700pF) 충방전 속도·링잉 제어.</div></div>
+  <div class="fi" id="fn30" onclick="hl(30)"><div class="fn" style="background:#6C2EB9">30</div><div class="ft"><strong>R2=22Ω — Q3 게이트</strong><br>IR2110#1 ①LO → Q3 Gate. 하단 MOSFET. 동일 22Ω.</div></div>
+  <div class="fi" id="fn31" onclick="hl(31)"><div class="fn" style="background:#6C2EB9">31</div><div class="ft"><strong>R3=22Ω — Q2 게이트</strong><br>IR2110#2 ⑦HO → Q2 Gate. B암 상단. Slave Timer1로 정밀 제어.</div></div>
+  <div class="fi" id="fn32" onclick="hl(32)"><div class="fn" style="background:#6C2EB9">32</div><div class="ft"><strong>R4=22Ω — Q4 게이트</strong><br>IR2110#2 ①LO → Q4 Gate. B암 하단.</div></div>
+
+  <div class="fs">🟤 부트스트랩 회로</div>
+  <div class="fi" id="fn33" onclick="hl(33)"><div class="fn" style="background:#7D4E00">33</div><div class="ft"><strong>Bootstrap #1 — A암 (FR107 + 10µF)</strong><br>15V→FR107 Cathode→VB_A. 10µF는 VB_A~VS_A 사이. Q1 하이사이드 구동 전압 생성. FR107=UF4007 대체.</div></div>
+  <div class="fi" id="fn34" onclick="hl(34)"><div class="fn" style="background:#7D4E00">34</div><div class="ft"><strong>Bootstrap #2 — B암 (FR107 + 10µF)</strong><br>#1과 동일 구성. IR2110#2 VB_B 생성. Q2 하이사이드 구동.</div></div>
+
+  <div class="fs">⬛ 디커플링 커패시터</div>
+  <div class="fi" id="fn35" onclick="hl(35)"><div class="fn" style="background:#555">35</div><div class="ft"><strong>0.1µF #1 — IR2110#1 Vcc 옆</strong><br>스위칭 노이즈 전원 역류 차단. 반드시 IR2110 ③Vcc 핀 바로 옆 납땜. 배선 최단거리.</div></div>
+  <div class="fi" id="fn36" onclick="hl(36)"><div class="fn" style="background:#555">36</div><div class="ft"><strong>0.1µF #2 — IR2110#2 Vcc 옆</strong><br>B암 드라이버 동일. Slave 회로 Vcc 핀 옆 납땜.</div></div>
+
+  <div class="fs">🟠 코일 출력선</div>
+  <div class="fi" id="fn38" onclick="hl(38)"><div class="fn" style="background:#D4720A">37</div><div class="ft"><strong>VS_A → 코일 A단자</strong><br>A암 스위칭 출력이 코일로 전달. 0↔15V AC 성분이 코일에 공급.</div></div>
+  <div class="fi" id="fn39" onclick="hl(39)"><div class="fn" style="background:#D4720A">38</div><div class="ft"><strong>VS_B → 코일 B단자</strong><br>B암 스위칭 출력. A암과 역위상으로 코일 양단에 교류 전압 형성.</div></div>
+  <div class="fi" id="fn40" onclick="hl(40)"><div class="fn" style="background:#D4720A">39</div><div class="ft"><strong>송신 코일 L ≈ 213µH</strong><br>0.5mm 에나멜 동선, 지름 7cm, 50턴. 허용 전류 1.5~2A. 필요 선 길이 11m.</div></div>
+  <div class="fi" id="fn41" onclick="hl(41)"><div class="fn" style="background:#D4720A">40</div><div class="ft"><strong>공진 커패시터 C=330nF (필름)</strong><br>코일과 병렬. 20kHz 공진 조건 C=1/(4π²f²L)≈297nF→330nF 근사. 필름 타입 필수.</div></div>
+
+  <div class="fs">기타</div>
+  <div class="fi" id="fn42" onclick="hl(42)"><div class="fn" style="background:#1A5276">41</div><div class="ft"><strong>I2C LCD 1602 — Master만 연결</strong><br>A4=SDA, A5=SCL. Step·PWM값 실시간 표시. Slave에는 LCD 불필요.</div></div>
+  <div class="fi" id="fn43" onclick="hl(43)"><div class="fn" style="background:#1A6B3C">42</div><div class="ft"><strong>Master A4 → LCD SDA</strong><br>I2C 데이터선. 초록 점선.</div></div>
+  <div class="fi" id="fn44" onclick="hl(44)"><div class="fn" style="background:#1A6B3C">43</div><div class="ft"><strong>Master A5 → LCD SCL</strong><br>I2C 클럭선. 초록 점선.</div></div>
+
+  <div class="leg">
+    <div class="fs" style="margin-top:0">배선 색상 범례</div>
+    <div class="li"><div class="ll" style="background:#C0392B"></div>+15V 전원선</div>
+    <div class="li"><div class="ll" style="background:#16162A"></div>GND 접지선</div>
+    <div class="li"><div class="ll" style="background:#2471A3;background:repeating-linear-gradient(90deg,#2471A3 0,#2471A3 5px,transparent 5px,transparent 8px)"></div>+5V 로직선 (점선)</div>
+    <div class="li"><div class="ll" style="background:#1A6B3C;background:repeating-linear-gradient(90deg,#1A6B3C 0,#1A6B3C 6px,transparent 6px,transparent 9px)"></div>SPWM 신호선 (점선)</div>
+    <div class="li"><div class="ll" style="background:#8E44AD;background:repeating-linear-gradient(90deg,#8E44AD 0,#8E44AD 8px,transparent 8px,transparent 12px)"></div>SYNC 동기선 (자주 점선)</div>
+    <div class="li"><div class="ll" style="background:#7D4E00"></div>부트스트랩선</div>
+    <div class="li"><div class="ll" style="background:#6C2EB9"></div>게이트선+저항</div>
+    <div class="li"><div class="ll" style="background:#D4720A"></div>코일·공진선</div>
+  </div>
+</div>
+</div>
+<script>
+function hl(n){
+  document.querySelectorAll('.fi').forEach(e=>e.classList.remove('on'));
+  const el=document.getElementById('fn'+n);
+  if(el){el.classList.add('on');el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+</script>
+</body>
+</html>
